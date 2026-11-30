@@ -4,8 +4,65 @@ import '../../extensions/custom_context_extension.dart';
 import '../../theme/shapes/custom_corners.dart';
 import '../icon/furio_icon.dart';
 
+class FurioChipOption<T> {
+  const FurioChipOption({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.enabled = true,
+  });
+
+  final T value;
+  final String label;
+  final String? icon;
+  final bool enabled;
+}
+
+/// Seçeneklerden tek bir tanesini seçili gösterir.
+class FurioChipGroup<T> extends StatelessWidget {
+  const FurioChipGroup({
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.spacing = 8,
+    super.key,
+  });
+
+  final List<FurioChipOption<T>> options;
+
+  /// Değer seçeneklerde yoksa ilk seçenek seçili gösterilir.
+  final T value;
+
+  /// Yalnızca başka bir seçenek seçildiğinde çağrılır.
+  final ValueChanged<T> onChanged;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final index = options.indexWhere((option) => option.value == value);
+    final selectedIndex = index < 0 ? 0 : index;
+
+    return Wrap(
+      spacing: spacing,
+      children: [
+        for (final (index, option) in options.indexed)
+          FurioChipButton(
+            label: option.label,
+            icon: option.icon,
+            selected: index == selectedIndex,
+            onSelected: option.enabled
+                ? (selected) {
+                    if (selected) onChanged(option.value);
+                  }
+                : null,
+          ),
+      ],
+    );
+  }
+}
+
 /// Seçim durumunu [onSelected] üzerinden üst bileşene ileten kompakt buton.
-/// Tekli veya çoklu seçimi üst bileşen yönetir.
+/// Bir grupta tek seçim için [FurioChipGroup] kullanılır.
 class FurioChipButton extends StatelessWidget {
   const FurioChipButton({
     required this.label,
@@ -33,18 +90,7 @@ class FurioChipButton extends StatelessWidget {
     final leading = icon;
 
     return ChoiceChip(
-      label: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-          const SizedBox(width: 6),
-          Icon(
-            selected ? Icons.check_rounded : null,
-            size: 16,
-            color: foreground,
-          ),
-        ],
-      ),
+      label: Text(label, overflow: TextOverflow.ellipsis),
       selected: selected,
       onSelected: onSelected,
       avatar: leading == null
