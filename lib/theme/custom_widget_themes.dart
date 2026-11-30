@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'colors/custom_colors_extension.dart';
+import 'shapes/custom_corners.dart';
 import 'typography/custom_text_styles.dart';
 
 /// Bileşen temalarını Furio'nun tema renkleriyle oluşturur.
@@ -39,7 +40,7 @@ abstract final class CustomWidgetThemes {
     secondaryLabelStyle: CustomTextStyles(colors)
         .size14(color: colors.primary, weight: FontWeight.w600),
     side: BorderSide.none,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    shape: const RoundedRectangleBorder(borderRadius: CustomCorners.chip),
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
     labelPadding: const EdgeInsets.symmetric(horizontal: 6),
     showCheckmark: false,
