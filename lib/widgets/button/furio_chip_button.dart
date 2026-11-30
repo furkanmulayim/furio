@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../extensions/custom_context_extension.dart';
 import '../../theme/shapes/custom_corners.dart';
+import '../icon/furio_icon.dart';
 
 /// Seçim durumunu [onSelected] üzerinden üst bileşene ileten kompakt buton.
+/// Tekli veya çoklu seçimi üst bileşen yönetir.
 class FurioChipButton extends StatelessWidget {
   const FurioChipButton({
     required this.label,
@@ -18,7 +20,9 @@ class FurioChipButton extends StatelessWidget {
 
   /// Null olduğunda buton devre dışı kalır.
   final ValueChanged<bool>? onSelected;
-  final IconData? icon;
+
+  /// İsteğe bağlı SVG asset yolu.
+  final String? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +42,7 @@ class FurioChipButton extends StatelessWidget {
       onSelected: onSelected,
       avatar: leading == null
           ? null
-          : Icon(leading, size: 18, color: colors.textPrimary),
+          : FurioIcon(path: leading, size: 18, color: colors.textPrimary),
       avatarBoxConstraints: const BoxConstraints.tightFor(
         width: 18,
         height: 18,
