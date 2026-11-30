@@ -28,33 +28,40 @@ class FurioChipButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.color;
     final enabled = onSelected != null;
-    final background = enabled && selected
-        ? Color.alphaBlend(
-            colors.primary.withValues(alpha: 0.06),
-            colors.border,
-          )
-        : colors.border;
+    final background = selected ? colors.primary : colors.border;
+    final foreground = selected ? colors.onPrimary : colors.textPrimary;
     final leading = icon;
 
     return ChoiceChip(
-      label: Text(label, overflow: TextOverflow.ellipsis),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+          const SizedBox(width: 6),
+          Icon(
+            selected ? Icons.check_rounded : null,
+            size: 16,
+            color: foreground,
+          ),
+        ],
+      ),
       selected: selected,
       onSelected: onSelected,
       avatar: leading == null
           ? null
-          : FurioIcon(path: leading, size: 18, color: colors.textPrimary),
+          : FurioIcon(path: leading, size: 18, color: foreground),
       avatarBoxConstraints: const BoxConstraints.tightFor(
         width: 18,
         height: 18,
       ),
       labelStyle: context.typo.size15(
-        color: colors.textPrimary,
+        color: foreground,
         weight: selected ? FontWeight.w600 : null,
       ),
       color: WidgetStateProperty.resolveWith((states) {
         if (enabled && states.contains(WidgetState.hovered)) {
           return Color.alphaBlend(
-            colors.primary.withValues(alpha: 0.04),
+            foreground.withValues(alpha: 0.04),
             background,
           );
         }
