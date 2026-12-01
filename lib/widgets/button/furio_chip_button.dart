@@ -25,6 +25,7 @@ class FurioChipGroup<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.spacing = 8,
+    this.centerOnTap = false,
     super.key,
   });
 
@@ -37,6 +38,9 @@ class FurioChipGroup<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final double spacing;
 
+  /// Yatay kaydırma alanında tıklanan seçeneği mümkün olduğunca ortalar.
+  final bool centerOnTap;
+
   @override
   Widget build(BuildContext context) {
     final index = options.indexWhere((option) => option.value == value);
@@ -46,18 +50,39 @@ class FurioChipGroup<T> extends StatelessWidget {
       spacing: spacing,
       children: [
         for (final (index, option) in options.indexed)
-          FurioChipButton(
-            label: option.label,
-            icon: option.icon,
-            selected: index == selectedIndex,
-            onSelected: option.enabled
-                ? (selected) {
-                    if (selected) onChanged(option.value);
-                  }
-                : null,
+          Builder(
+            builder: (chipContext) => FurioChipButton(
+              label: option.label,
+              icon: option.icon,
+              selected: index == selectedIndex,
+              onSelected: option.enabled
+                  ? (selected) {
+                      if (selected) onChanged(option.value);
+                      if (centerOnTap) _centerChip(chipContext);
+                    }
+                  : null,
+            ),
           ),
       ],
     );
+  }
+
+  void _centerChip(BuildContext context) {
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      final scrollable = Scrollable.maybeOf(context, axis: Axis.horizontal);
+      final renderObject = context.findRenderObject();
+      if (scrollable == null || renderObject == null) return;
+
+      scrollable.position.ensureVisible(
+        renderObject,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+      );
+    });
+    binding.ensureVisualUpdate();
   }
 }
 
