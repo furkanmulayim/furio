@@ -9,4 +9,8 @@ extension CustomContextExtension on BuildContext {
   CustomColorsExtension get color =>
       Theme.of(this).extension<CustomColorsExtension>() ??
       CustomColorsExtension.fromTheme(Theme.of(this));
+
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showSnackBar(
+    SnackBar snackBar,
+  ) => ScaffoldMessenger.of(this).showSnackBar(snackBar);
 }
