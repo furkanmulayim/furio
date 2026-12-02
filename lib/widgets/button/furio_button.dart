@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 class FurioButton extends StatelessWidget {
   static const double _minimumHeight = 44;
+  static const double _footerPadding = 16;
+  static const double _footerFadeHeight = 36;
 
   const FurioButton({
     required this.label,
@@ -11,7 +13,8 @@ class FurioButton extends StatelessWidget {
     this.isLoading = false,
     this.height = _minimumHeight,
     super.key,
-  }) : _fillsWidth = false;
+  }) : _fillsWidth = false,
+       withFooterGradient = false;
 
   const FurioButton._big({
     required this.label,
@@ -20,6 +23,7 @@ class FurioButton extends StatelessWidget {
     this.enabled = true,
     this.isLoading = false,
     this.height = _minimumHeight,
+    this.withFooterGradient = false,
     super.key,
   }) : _fillsWidth = true;
 
@@ -36,6 +40,8 @@ class FurioButton extends StatelessWidget {
   /// Fills the available width when the parent provides a finite width.
   ///
   /// Use Expanded around the button to fill the remaining space in a Row.
+  /// Set [withFooterGradient] when placing the button over scrolling content
+  /// at the bottom of a Stack. Use [footerInset] as the content's bottom inset.
   const factory FurioButton.big({
     required String label,
     required VoidCallback? onPressed,
@@ -43,6 +49,7 @@ class FurioButton extends StatelessWidget {
     bool enabled,
     bool isLoading,
     double height,
+    bool withFooterGradient,
     Key? key,
   }) = FurioButton._big;
 
@@ -52,7 +59,15 @@ class FurioButton extends StatelessWidget {
   final bool enabled;
   final bool isLoading;
   final double height;
+  final bool withFooterGradient;
   final bool _fillsWidth;
+
+  double get _buttonHeight => height < _minimumHeight ? _minimumHeight : height;
+
+  /// Height occupied by the button, padding, and fade when used as a footer.
+  double get footerInset => withFooterGradient
+      ? _buttonHeight + 2 * _footerPadding + _footerFadeHeight
+      : 0;
 
   @override
   Widget build(BuildContext context) {
@@ -86,22 +101,50 @@ class FurioButton extends StatelessWidget {
         ],
       ),
     );
-    final buttonHeight = height < _minimumHeight ? _minimumHeight : height;
-
     if (!_fillsWidth) {
       return Align(
         widthFactor: 1,
         heightFactor: 1,
-        child: SizedBox(height: buttonHeight, child: button),
+        child: SizedBox(height: _buttonHeight, child: button),
       );
     }
 
-    return LayoutBuilder(
+    final fullWidthButton = LayoutBuilder(
       builder: (context, constraints) => SizedBox(
         width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
-        height: buttonHeight,
+        height: _buttonHeight,
         child: button,
       ),
+    );
+    if (!withFooterGradient) return fullWidthButton;
+
+    final background = Theme.of(context).scaffoldBackgroundColor;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [background.withValues(alpha: 0), background],
+                  stops: [0, _footerFadeHeight / footerInset],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            _footerPadding,
+            _footerPadding + _footerFadeHeight,
+            _footerPadding,
+            _footerPadding,
+          ),
+          child: fullWidthButton,
+        ),
+      ],
     );
   }
 }
